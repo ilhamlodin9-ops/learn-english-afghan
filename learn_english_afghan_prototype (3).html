@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b55">
+<title>Learn English Afghan — Prototype</title>
+<style>
+:root{--green:#176b55;--mint:#e8f5ef;--ink:#18251f;--muted:#66756d;--paper:#f6f8f6;--line:#e2e9e4;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:22px max(18px,calc((100% - 1050px)/2))}
+header h1{margin:0;font-size:25px}header p{margin:4px 0 0;color:#d9eee5}
+main{max-width:1050px;margin:22px auto;padding:0 16px 50px}
+.controls,.panel,.lesson,.stat{background:var(--white);border:1px solid var(--line);border-radius:16px}
+.controls{padding:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+label{display:block;font-size:13px;color:var(--muted);font-weight:650;margin-bottom:5px}
+select,button{font:inherit;border-radius:10px;padding:10px 13px;border:1px solid var(--line);background:white;color:var(--ink)}
+button{cursor:pointer;font-weight:650}button.primary{background:var(--green);color:white;border-color:var(--green)}button:disabled{opacity:.45;cursor:not-allowed}
+select{min-width:160px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.stat{padding:14px}.stat strong{display:block;font-size:22px;color:var(--green)}.stat span{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+.panel{padding:18px}.panel h2{margin:0 0 12px;font-size:20px}
+.lesson-list{display:grid;gap:10px}.lesson{padding:13px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lesson small{color:var(--muted)}.lesson button{white-space:nowrap}
+.exercise{margin-top:14px;padding:16px;background:var(--mint);border-radius:14px}
+.word{font-size:25px;font-weight:800;margin:5px 0}.translation{font-size:19px;margin:5px 0}
+.answers{display:grid;gap:8px;margin:14px 0}.answers button{text-align:left}
+.feedback{min-height:25px;font-weight:700}.muted{color:var(--muted)}.rtl{direction:rtl;text-align:right;font-size:20px}
+footer{margin-top:18px;color:var(--muted);font-size:13px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:10px}.stat strong{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌱 Learn English Afghan</h1>
+  <p>English learning made for Pashto and Dari speakers.</p>
+</header>
+<main>
+  <section class="controls">
+    <div><label for="supportLang">Explain lessons in</label>
+      <select id="supportLang"><option value="ps">Pashto پښتو</option><option value="fa">Dari دری</option></select>
+    </div>
+    <div><label for="englishVariety">English variety</label>
+      <select id="englishVariety"><option value="uk">British English</option><option value="us">American English</option></select>
+    </div>
+    <div><label for="level">Learning level</label>
+      <select id="level"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select>
+    </div>
+    <button class="primary" id="reset">Reset demo progress</button>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><strong id="xp">0 XP</strong><span>Total points</span></div>
+    <div class="stat"><strong id="done">0</strong><span>Lessons completed</span></div>
+    <div class="stat"><strong id="streak">1 day</strong><span>Demo streak</span></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Your learning path</h2>
+      <p class="muted">Choose a lesson. Complete a short question to earn 10 XP.</p>
+      <div class="lesson-list" id="lessons"></div>
+    </section>
+    <section class="panel">
+      <h2 id="exerciseTitle">Start your first lesson</h2>
+      <p class="muted" id="instruction">Select a lesson from the list.</p>
+      <div class="exercise" id="exercise">
+        <div class="muted">English word or phrase</div>
+        <div class="word" id="prompt">Hello</div>
+        <div class="muted" id="meaningLabel">Meaning</div>
+        <div class="translation" id="meaning">سلام</div>
+        <button id="speak">🔊 Hear English</button>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+  <footer>
+    Prototype only: lessons and translations are sample content and should be reviewed by fluent Pashto and Dari educators before public release.
+    Voice recognition, accounts, cloud sync and AI conversation are not connected yet. Progress is saved only in this browser.
+  </footer>
+</main>
+<script>
+const data = {
+ beginner:[
+  {en:"Hello",ps:"سلام",fa:"سلام",q:"What does “Hello” mean?",opts:["Goodbye","سلام","Thank you"],a:1},
+  {en:"Thank you",ps:"مننه",fa:"تشکر",q:"Choose the correct meaning.",opts:["Please","Sorry","مننه"],a:2},
+  {en:"I need help",ps:"زه مرستې ته اړتیا لرم",fa:"من به کمک نیاز دارم",q:"Which phrase means you need help?",opts:["I am fine","I need help","See you later"],a:1},
+  {en:"Where is the hospital?",ps:"روغتون چېرته دی؟",fa:"شفاخانه کجاست؟",q:"Choose the hospital question.",opts:["Where is the hospital?","Where is the school?","What time is it?"],a:0}
+ ],
+ intermediate:[
+  {en:"Could you speak more slowly?",ps:"ایا کولای شئ لږ ورو خبرې وکړئ؟",fa:"ممکن است آهسته‌تر صحبت کنید؟",q:"Choose the polite request.",opts:["Speak now!","Could you speak more slowly?","I don't know you."],a:1},
+  {en:"I would like to reschedule my appointment.",ps:"زه غواړم خپله لیدنه بل وخت ته وځنډوم.",fa:"می‌خواهم وقت ملاقاتم را تغییر بدهم.",q:"What does the sentence mean?",opts:["Cancel my account","Change my appointment time","Book a flight"],a:1}
+ ],
+ advanced:[
+  {en:"I would appreciate it if you could clarify the requirements.",ps:"که د اړتیاوو وضاحت راکړئ، منندوی به شم.",fa:"ممنون می‌شوم اگر شرایط را روشن کنید.",q:"Which phrase is the most formal?",opts:["Tell me now.","Explain it.","I would appreciate it if you could clarify the requirements."],a:2}
+ ]
+};
+let current=null, xp=Number(localStorage.getItem("lea_xp")||0), completed=JSON.parse(localStorage.getItem("lea_done")||"[]");
+const $=id=>document.getElementById(id);
+function lang(){return $("supportLang").value}
+function level(){return $("level").value}
+function lessons(){
+ const list=data[level()]; $("lessons").innerHTML="";
+ list.forEach((item,i)=>{
+  const row=document.createElement("div");row.className="lesson";
+  const info=document.createElement("div");
+  const title=document.createElement("strong");title.textContent=`${i+1}. ${item.en}`;
+  const sub=document.createElement("small");sub.textContent=completed.includes(level()+i)?"Completed ✓":"Short lesson";
+  info.append(title,document.createElement("br"),sub);
+  const btn=document.createElement("button");btn.textContent="Learn";btn.onclick=()=>openLesson(i);
+  row.append(info,btn);$("lessons").append(row);
+ });
+}
+function openLesson(i){
+ current=data[level()][i];$("exerciseTitle").textContent=current.en;
+ $("instruction").textContent=current.q;
+ $("prompt").textContent=current.en;
+ $("meaning").textContent=lang()==="ps"?current.ps:current.fa;
+ $("meaning").className=lang()==="ps"?"translation rtl":"translation";
+ $("meaningLabel").textContent=lang()==="ps"?"پښتو معنا":"معنی دری";
+ $("feedback").textContent="";
+ $("answers").innerHTML="";
+ current.opts.forEach((opt,i)=>{
+  const b=document.createElement("button");b.textContent=opt;
+  b.onclick=()=>answer(i);$("answers").append(b);
+ });
+}
+function answer(i){
+ const buttons=[...$("answers").querySelectorAll("button")];
+ buttons.forEach(b=>b.disabled=true);
+ if(i===current.a){
+  $("feedback").textContent="Correct! +10 XP 🎉";$("feedback").style.color="#176b55";
+  const key=level()+data[level()].indexOf(current);
+  if(!completed.includes(key)){completed.push(key);xp+=10;}
+  localStorage.setItem("lea_xp",xp);localStorage.setItem("lea_done",JSON.stringify(completed));stats();lessons();
+ }else{$("feedback").textContent="Not quite. Try another lesson and keep learning."; $("feedback").style.color="#a33";}
+}
+function stats(){$("xp").textContent=xp+" XP";$("done").textContent=completed.length;}
+$("speak").onclick=()=>{
+ if(!current)return;
+ if(!("speechSynthesis" in window)){ $("feedback").textContent="Speech playback is not supported in this browser.";return;}
+ const utter=new SpeechSynthesisUtterance(current.en);
+ utter.lang=$("englishVariety").value==="uk"?"en-GB":"en-US";
+ speechSynthesis.cancel();speechSynthesis.speak(utter);
+};
+$("supportLang").onchange=()=>{lessons();if(current)openLesson(data[level()].indexOf(current));};
+$("level").onchange=()=>{current=null;$("exerciseTitle").textContent="Choose a lesson";$("instruction").textContent="Select a lesson from the list."; $("prompt").textContent="Ready?";$("meaning").textContent="";$("answers").innerHTML="";$("feedback").textContent="";lessons();};
+$("reset").onclick=()=>{if(confirm("Clear demo progress on this device?")){xp=0;completed=[];localStorage.removeItem("lea_xp");localStorage.removeItem("lea_done");stats();lessons();}};
+stats();lessons();
+</script>
+</body>
+</html>
